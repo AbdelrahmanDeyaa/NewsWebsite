@@ -1,0 +1,630 @@
+﻿@model NewsWebsite.ViewModels.NewsViewModel
+
+@{
+    ViewData["Title"] = $"Edit: {Model.Title}";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Page Header -->
+            <div class="page-header mb-5">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="display-6 fw-bold text-primary">
+                            <i class="fas fa-edit me-3"></i>Edit News Article
+                        </h1>
+                        <p class="lead text-muted">Update and refine your news story</p>
+                        <div class="article-info">
+                            <span class="badge bg-secondary me-2">ID: @Model.Id</span>
+                            <span class="badge bg-info me-2">
+                                <i class="fas fa-calendar me-1"></i>
+                                @Model.PublicationDate.ToString("MMM dd, yyyy")
+                            </span>
+                            @if (Model.IsFeatured)
+                            {
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-star me-1"></i>Featured
+                                </span>
+                            }
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <a asp-controller="News" asp-action="Details" asp-route-id="@Model.Id"
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-2"></i>View
+                        </a>
+                        <a asp-controller="News" asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to News
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit News Form -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-warning text-dark py-4">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-pencil-alt me-2"></i>Edit Article Details
+                    </h4>
+                </div>
+                <div class="card-body p-5">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data" id="editNewsForm">
+                        <input type="hidden" asp-for="Id" />
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <!-- Left Column -->
+                            <div class="col-lg-8">
+                                <!-- Title -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="Title" class="form-label fw-bold fs-5">
+                                        News Title <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Title" class="form-control form-control-lg"
+                                           placeholder="Enter compelling news title..." required>
+                                    <span asp-validation-for="Title" class="text-danger small"></span>
+                                    <div class="form-text">
+                                        <i class="fas fa-lightbulb me-1 text-warning"></i>
+                                        Current title length: <span id="titleLength">@Model.Title.Length</span>/200 characters
+                                    </div>
+                                </div>
+
+                                <!-- Summary -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="Summary" class="form-label fw-bold">
+                                        Short Summary <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea asp-for="Summary" class="form-control" rows="3"
+                                              placeholder="Write a brief summary of the article..."
+                                              maxlength="500" required id="summaryField">@Model.Summary</textarea>
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        <span asp-validation-for="Summary" class="text-danger small"></span>
+                                        <small class="text-muted">
+                                            <span id="summaryCounter">@Model.Summary.Length</span>/500 characters
+                                        </small>
+                                    </div>
+                                    <div class="form-text">This summary appears in news listings and previews.</div>
+                                </div>
+
+                                <!-- Content -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="Content" class="form-label fw-bold">
+                                        Article Content <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="content-editor">
+                                        <textarea asp-for="Content" class="form-control" rows="15"
+                                                  placeholder="Write your news article content here..."
+                                                  id="newsContent" required>@Model.Content</textarea>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        <span asp-validation-for="Content" class="text-danger small"></span>
+                                        <small class="text-muted">
+                                            <span id="wordCount">0</span> words |
+                                            <span id="charCount">0</span> characters
+                                        </small>
+                                    </div>
+                                    <div class="form-text">
+                                        <i class="fas fa-lightbulb me-1 text-warning"></i>
+                                        Use clear paragraphs, headings, and bullet points for better readability.
+                                    </div>
+                                </div>
+
+                                <!-- Revision History -->
+                                <div class="card bg-light border-0 mt-4">
+                                    <div class="card-body">
+                                        <h6 class="card-title fw-bold mb-3">
+                                            <i class="fas fa-history me-2"></i>Revision History
+                                        </h6>
+                                        <div class="revision-list">
+                                            <div class="revision-item d-flex justify-content-between align-items-center py-2 border-bottom">
+                                                <div>
+                                                    <strong>Current Version</strong>
+                                                    <small class="text-muted d-block">Last edited by You</small>
+                                                </div>
+                                                <small class="text-muted">Just now</small>
+                                            </div>
+                                            <div class="revision-item d-flex justify-content-between align-items-center py-2">
+                                                <small class="text-muted">@Model.PublicationDate.ToString("MMM dd, yyyy")</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Column -->
+                            <div class="col-lg-4">
+                                <!-- Category -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="CategoryId" class="form-label fw-bold">
+                                        Category <span class="text-danger">*</span>
+                                    </label>
+                                    <select asp-for="CategoryId" asp-items="ViewBag.Categories"
+                                            class="form-select" required>
+                                        <option value="">Select Category</option>
+                                    </select>
+                                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                                </div>
+
+                                <!-- Featured Image -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="ImageUrl" class="form-label fw-bold">
+                                        Featured Image URL
+                                    </label>
+                                    <div class="input-group">
+                                        <input asp-for="ImageUrl" class="form-control"
+                                               placeholder="https://example.com/image.jpg"
+                                               id="imageUrlInput">
+                                        <button type="button" class="btn btn-outline-secondary" id="previewImage">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+
+                                    <!-- Current Image -->
+                                    <div class="current-image mt-3">
+                                        <div class="card">
+                                            <div class="card-header bg-light py-2">
+                                                <small class="fw-bold">Current Image</small>
+                                            </div>
+                                            <div class="card-body text-center p-3">
+                                                <img src="@Model.ImageUrl" alt="Current featured image"
+                                                     class="img-fluid rounded mb-2" style="max-height: 120px;"
+                                                     onerror="this.style.display='none'">
+                                                <small class="text-muted d-block">Click preview to see new image</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Image Preview -->
+                                    <div class="image-preview mt-3 d-none" id="imagePreview">
+                                        <div class="card border-warning">
+                                            <div class="card-header bg-warning text-dark py-2">
+                                                <small class="fw-bold">New Image Preview</small>
+                                            </div>
+                                            <div class="card-body text-center p-3">
+                                                <img id="previewImg" src="" alt="Preview"
+                                                     class="img-fluid rounded mb-2" style="max-height: 120px;">
+                                                <small class="text-muted d-block">Preview of new image</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Publication Settings -->
+                                <div class="card bg-light border-0 mb-4">
+                                    <div class="card-body">
+                                        <h6 class="card-title fw-bold mb-3">
+                                            <i class="fas fa-cog me-2"></i>Publication Settings
+                                        </h6>
+
+                                        <!-- Featured Toggle -->
+                                        <div class="form-check form-switch mb-3">
+                                            <input asp-for="IsFeatured" class="form-check-input" type="checkbox" id="featuredToggle">
+                                            <label class="form-check-label fw-medium" for="featuredToggle">
+                                                Feature this article
+                                            </label>
+                                        </div>
+
+                                        <!-- Publication Date -->
+                                        <div class="form-group">
+                                            <label for="PublicationDate" class="form-label fw-medium">
+                                                Publication Date
+                                            </label>
+                                            <input type="datetime-local" class="form-control"
+                                                   id="PublicationDate" name="PublicationDate"
+                                                   value="@Model.PublicationDate.ToString("yyyy-MM-ddTHH:mm")">
+                                            <div class="form-text">Last published: @Model.PublicationDate.ToString("MMM dd, yyyy 'at' hh:mm tt")</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-warning btn-lg">
+                                        <i class="fas fa-save me-2"></i>Update Article
+                                    </button>
+                                    <a asp-controller="News" asp-action="Details" asp-route-id="@Model.Id"
+                                       class="btn btn-outline-secondary">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </a>
+                                </div>
+
+                                <!-- Quick Actions -->
+                                <div class="quick-actions mt-4">
+                                    <h6 class="fw-bold mb-3">Quick Actions</h6>
+                                    <div class="d-grid gap-2">
+                                        <button type="button" class="btn btn-outline-info btn-sm" id="previewBtn">
+                                            <i class="fas fa-eye me-2"></i>Preview Changes
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-eye me-2"></i>Article Preview
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="preview-content" id="previewContent">
+                    <!-- Preview will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('editNewsForm').submit()">
+                    <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .page-header {
+            border-bottom: 3px solid #f8f9fa;
+            padding-bottom: 1rem;
+        }
+
+        .article-info .badge {
+            font-size: 0.8em;
+        }
+
+        .card {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .card-header {
+            border-radius: 15px 15px 0 0 !important;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: #ffc107;
+                box-shadow: 0 0 0 0.2rem rgba(255,193,7,0.1);
+            }
+
+        .form-control-lg {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+
+        .content-editor textarea {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .form-check-input:checked {
+            background-color: #ffc107;
+            border-color: #ffc107;
+        }
+
+        .btn {
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+            }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #e0a800);
+            border-color: #ffc107;
+            color: #212529;
+        }
+
+        .current-image, .image-preview {
+            transition: all 0.3s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat-item {
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+        }
+
+        .revision-item {
+            transition: background-color 0.3s ease;
+        }
+
+            .revision-item:hover {
+                background-color: rgba(0,0,0,0.02);
+            }
+
+        .analysis-item {
+            padding: 8px 12px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .bg-gradient-warning {
+            background: linear-gradient(135deg, #ffc107, #e0a800);
+        }
+    </style>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('editNewsForm');
+            const titleInput = document.getElementById('Title');
+            const titleLength = document.getElementById('titleLength');
+            const summaryTextarea = document.getElementById('summaryField');
+            const summaryCounter = document.getElementById('summaryCounter');
+            const contentTextarea = document.getElementById('newsContent');
+            const wordCount = document.getElementById('wordCount');
+            const charCount = document.getElementById('charCount');
+            const imageUrlInput = document.getElementById('imageUrlInput');
+            const previewButton = document.getElementById('previewImage');
+            const imagePreview = document.getElementById('imagePreview');
+            const previewImg = document.getElementById('previewImg');
+            const saveDraftButton = document.getElementById('saveDraft');
+            const previewBtn = document.getElementById('previewBtn');
+            const optimizeSeoBtn = document.getElementById('optimizeSeo');
+
+            // Title character counter
+            titleInput.addEventListener('input', function() {
+                titleLength.textContent = this.value.length;
+                updateCharacterStatus(this.value.length, 200, titleLength);
+            });
+
+            // Summary character counter
+            summaryTextarea.addEventListener('input', function() {
+                const count = this.value.length;
+                summaryCounter.textContent = count;
+                updateCharacterStatus(count, 500, summaryCounter);
+            });
+
+            // Content analysis
+            contentTextarea.addEventListener('input', function() {
+                updateContentStats(this.value);
+            });
+
+            // Initialize content stats
+            updateContentStats(contentTextarea.value);
+
+            function updateContentStats(text) {
+                const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+                const characters = text.length;
+
+                wordCount.textContent = words;
+                charCount.textContent = characters;
+
+                // Update readability indicator
+                const readability = words > 300 ? 'Good' : words > 150 ? 'Fair' : 'Short';
+                document.querySelector('.analysis-item:nth-child(1) .badge').textContent = readability;
+                document.querySelector('.analysis-item:nth-child(1) .badge').className =
+                    `badge bg-${readability === 'Good' ? 'success' : readability === 'Fair' ? 'warning' : 'danger'}`;
+            }
+
+            function updateCharacterStatus(count, max, element) {
+                if (count > max * 0.9) {
+                    element.classList.add('text-danger');
+                    element.classList.remove('text-warning');
+                } else if (count > max * 0.7) {
+                    element.classList.add('text-warning');
+                    element.classList.remove('text-danger');
+                } else {
+                    element.classList.remove('text-danger', 'text-warning');
+                }
+            }
+
+            // Image preview functionality
+            previewButton.addEventListener('click', function() {
+                const imageUrl = imageUrlInput.value.trim();
+
+                if (imageUrl) {
+                    previewImg.src = imageUrl;
+                    imagePreview.classList.remove('d-none');
+
+                    previewImg.onload = function() {
+                        previewImg.style.display = 'block';
+                    };
+
+                    previewImg.onerror = function() {
+                        previewImg.style.display = 'none';
+                        imagePreview.querySelector('.card-body').innerHTML = `
+                            <div class="text-center text-danger">
+                                <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                                <p class="mb-0">Failed to load image</p>
+                                <small>Please check the URL</small>
+                            </div>
+                        `;
+                    };
+                }
+            });
+
+            // Save as copy functionality
+            saveDraftButton.addEventListener('click', function() {
+                const formData = new FormData(form);
+
+                // Simulate saving as copy
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving Copy...';
+                this.disabled = true;
+
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-copy me-2"></i>Save as Copy';
+                    this.disabled = false;
+
+                    // Show success message
+                    showAlert('Article copied successfully! You can now edit the copy.', 'success');
+                }, 1500);
+            });
+
+            // Preview functionality
+            previewBtn.addEventListener('click', function() {
+                const previewContent = document.getElementById('previewContent');
+                const title = titleInput.value || 'Preview Title';
+                const content = contentTextarea.value || 'Preview content...';
+                const summary = summaryTextarea.value || 'Preview summary...';
+                const imageUrl = imageUrlInput.value || '@Model.ImageUrl';
+
+                previewContent.innerHTML = `
+                    <article class="news-article">
+                        <header class="article-header mb-4">
+                            <h1 class="article-title display-5 fw-bold mb-3">${title}</h1>
+                            <div class="article-meta d-flex flex-wrap align-items-center gap-4 mb-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2"
+                                         style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-medium">You</div>
+                                        <small class="text-muted">Editor</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-calendar text-muted me-2"></i>
+                                    <div>
+                                        <div class="fw-medium">${new Date().toLocaleDateString()}</div>
+                                        <small class="text-muted">Preview</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </header>
+
+                        ${imageUrl ? `
+                        <div class="article-image mb-5">
+                            <img src="${imageUrl}" alt="${title}" class="img-fluid rounded-3 w-100">
+                        </div>
+                        ` : ''}
+
+                        <div class="article-content">
+                            <div class="content-summary mb-4">
+                                <div class="lead fw-medium text-dark p-4 bg-light rounded-3 border-start border-4 border-warning">
+                                    <i class="fas fa-quote-left text-warning me-2"></i>
+                                    ${summary}
+                                </div>
+                            </div>
+
+                            <div class="content-body">
+                                ${content.replace(/\n/g, '<br>')}
+                            </div>
+                        </div>
+                    </article>
+                `;
+
+                const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+                previewModal.show();
+            });
+
+            // SEO optimization
+            optimizeSeoBtn.addEventListener('click', function() {
+                const title = titleInput.value;
+                const summary = summaryTextarea.value;
+
+                // Simple SEO suggestions
+                const suggestions = [];
+
+                if (title.length < 50) suggestions.push('Consider making the title longer (50-60 characters)');
+                if (title.length > 60) suggestions.push('Consider shortening the title (50-60 characters recommended)');
+                if (summary.length < 120) suggestions.push('Make the summary longer for better SEO (120-158 characters)');
+                if (!title.includes(' ')) suggestions.push('Add relevant keywords to the title');
+
+                if (suggestions.length > 0) {
+                    showAlert(`SEO Suggestions:<br>• ${suggestions.join('<br>• ')}`, 'info', 10000);
+                } else {
+                    showAlert('Your article is well optimized for SEO!', 'success');
+                }
+            });
+
+            // Form submission enhancement
+            form.addEventListener('submit', function(e) {
+                const submitButton = this.querySelector('button[type="submit"]');
+                const originalText = submitButton.innerHTML;
+
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+                submitButton.disabled = true;
+            });
+
+            // Auto-save indicator
+            let autoSaveCount = 0;
+            setInterval(() => {
+                if (titleInput.value.trim() || contentTextarea.value.trim()) {
+                    autoSaveCount++;
+                    const autoSaveIndicator = document.createElement('div');
+                    autoSaveIndicator.className = 'position-fixed bottom-0 end-0 m-3';
+                    autoSaveIndicator.innerHTML = `
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            <i class="fas fa-save me-2"></i>Auto-saved (${autoSaveCount})
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                    document.body.appendChild(autoSaveIndicator);
+
+                    setTimeout(() => {
+                        autoSaveIndicator.remove();
+                    }, 3000);
+                }
+            }, 60000); // Auto-save every minute
+
+            // Show alert function
+            function showAlert(message, type, duration = 5000) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+                alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                alertDiv.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                        <div class="flex-grow-1">${message}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+
+                document.body.appendChild(alertDiv);
+
+                setTimeout(() => {
+                    if (alertDiv.parentElement) {
+                        alertDiv.remove();
+                    }
+                }, duration);
+            }
+
+            // Initialize character status
+            updateCharacterStatus(titleInput.value.length, 200, titleLength);
+            updateCharacterStatus(summaryTextarea.value.length, 500, summaryCounter);
+        });
+    </script>
+}

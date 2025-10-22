@@ -1,0 +1,25 @@
+﻿@model Category
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container mt-4">
+    <h2>@Model.Name</h2>
+    <p>@Model.Description</p>
+    <div class="row">
+        @foreach (var news in Model.News)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <img src="@news.ImageUrl" class="card-img-top" alt="@news.Title">
+                    <div class="card-body">
+                        <h5 class="card-title">@news.Title</h5>
+                        <p class="card-text">@news.Summary</p>
+                        <a asp-action="Details" asp-route-id="@news.Id" class="btn btn-primary">Read More</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

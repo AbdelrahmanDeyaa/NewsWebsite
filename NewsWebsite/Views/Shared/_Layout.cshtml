@@ -1,0 +1,233 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - News</title>
+    <link rel="icon" type="image/png" href="~/images/icon.png" />
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- Header -->
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="fw-bold fs-4"><img src="~/images/logo.png"/></span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home me-1"></i>Home
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-tags me-1"></i>Categories
+                            </a>
+                            <ul class="dropdown-menu">
+                                @await Html.PartialAsync("_CategoriesDropdown", await Context.RequestServices
+                                                                .GetRequiredService<NewsWebsite.Services.ICategoryService>()
+                                                                .GetAllCategoriesAsync())
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item me-2">
+                            <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#teamModal">
+                                <i class="fas fa-users me-1"></i>Our Team
+                            </button>
+                        </li>
+                        <li class="nav-item me-2">
+                            <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#contactModal">
+                                <i class="fas fa-envelope me-1"></i>Contact Us
+                            </button>
+                        </li>
+                        <partial name="_LoginPartial" />
+                    </ul>
+
+                    <!-- Search Form -->
+                    <form class="d-flex ms-2" asp-controller="News" asp-action="Search" method="get">
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="searchTerm" class="form-control" placeholder="Search news..." aria-label="Search">
+                            <button class="btn btn-warning" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Breaking News Bar -->
+        <div class="bg-warning text-dark py-2 breaking-news">
+            <div class="container">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-danger me-3">BREAKING</span>
+                    <div class="breaking-news-content flex-grow-1">
+                        <marquee behavior="scroll" direction="left">
+                            Welcome to News Portal - Your trusted source for latest news and updates from around the world!
+                        </marquee>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main role="main" class="pb-5">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light pt-5 pb-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-newspaper me-2"></i>News
+                    </h5>
+                    <p class="text-light-50">
+                        Your trusted source for accurate, timely, and comprehensive news coverage from around the world.
+                        Delivering stories that matter since 2025.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="text-light me-3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h6 class="fw-bold mb-3">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-light-50 text-decoration-none">Home</a></li>
+                        <li><a href="#" class="text-light-50 text-decoration-none">Politics</a></li>
+                        <li><a href="#" class="text-light-50 text-decoration-none">Technology</a></li>
+                        <li><a href="#" class="text-light-50 text-decoration-none">Sports</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="fw-bold mb-3">Categories</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-light-50 text-decoration-none">Business</a></li>
+                        <li><a href="#" class="text-light-50 text-decoration-none">Health</a></li>
+                        <li><a href="#" class="text-light-50 text-decoration-none">Science</a></li>
+                        <li><a href="#" class="text-light-50 text-decoration-none">Entertainment</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="fw-bold mb-3">Newsletter</h6>
+                    <p class="text-light-50">Subscribe to our newsletter for daily updates.</p>
+                    <div class="input-group">
+                        <input type="email" class="form-control" placeholder="Your email">
+                        <button class="btn btn-primary" type="button">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="bg-light">
+
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2025 News. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-light-50 text-decoration-none me-3">Privacy Policy</a>
+                    <a href="#" class="text-light-50 text-decoration-none">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <partial name="_ContactModal" />
+    @if (Model is NewsWebsite.ViewModels.HomeViewModel homeModel)
+    {
+        <partial name="_TeamModal" model="homeModel.TeamMembers" />
+    }
+
+
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // Load categories dynamically for dropdown
+        // $(document).ready(function() {
+        //     $.get('/Home/GetCategories', function(categories) {
+        //         const dropdown = $('#categoriesDropdown');
+        //         categories.forEach(category => {
+        //             dropdown.append(`
+        //                 <li>
+        //                     <a class="dropdown-item" href="/News/ByCategory/${category.id}">
+        //                         <span class="badge me-2" style="background-color: ${category.color}">●</span>
+        //                         ${category.name}
+        //                     </a>
+        //                 </li>
+        //             `);
+        //         });
+        //     });
+        // });
+        $(document).ready(function() {
+            $.get('/Home/GetCategories', function(categories) {
+                const dropdown = $('#categoriesDropdown');
+                dropdown.empty();
+
+                categories.forEach(category => {
+                    let subItems = '';
+                    if (category.subcategories.length > 0) {
+                        subItems = '<ul class="dropdown-submenu list-unstyled ms-3">';
+                        category.subcategories.forEach(sub => {
+                            subItems += `<li>
+                                <a class="dropdown-item" href="/News/ByCategory/${sub.id}">
+                                    <span class="badge me-2" style="background-color: ${sub.color}">●</span>
+                                    ${sub.name}
+                                </a>
+                            </li>`;
+                        });
+                        subItems += '</ul>';
+                    }
+
+                    dropdown.append(`
+                        <li>
+                            <a class="dropdown-item" href="/News/ByCategory/${category.id}">
+                                <span class="badge me-2" style="background-color: ${category.color}">●</span>
+                                ${category.name}
+                            </a>
+                            ${subItems}
+                        </li>
+                    `);
+                });
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

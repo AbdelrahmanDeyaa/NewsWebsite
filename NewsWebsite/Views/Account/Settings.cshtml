@@ -1,0 +1,503 @@
+﻿@{
+    ViewData["Title"] = "Account Settings";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Page Header -->
+            <div class="page-header mb-5">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="display-6 fw-bold text-primary">
+                            <i class="fas fa-cog me-3"></i>Account Settings
+                        </h1>
+                        <p class="lead text-muted">Manage your account preferences and security</p>
+                    </div>
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Settings Navigation -->
+                <div class="col-lg-3 mb-4">
+                    <div class="card settings-nav border-0">
+                        <div class="card-body p-0">
+                            <nav class="nav flex-column">
+                                <a class="nav-link active" href="#notifications" data-bs-toggle="tab">
+                                    <i class="fas fa-bell me-2"></i>Notifications
+                                </a>
+                                <a class="nav-link" href="#privacy" data-bs-toggle="tab">
+                                    <i class="fas fa-lock me-2"></i>Privacy
+                                </a>
+                                <a class="nav-link" href="#preferences" data-bs-toggle="tab">
+                                    <i class="fas fa-palette me-2"></i>Preferences
+                                </a>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Content -->
+                <div class="col-lg-9">
+                    <div class="tab-content">
+                        <!-- Notification Settings -->
+                        <div class="tab-pane fade show active" id="notifications">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white py-3">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-bell me-2 text-warning"></i>Notification Settings
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="notificationForm">
+                                        <!-- Email Notifications -->
+                                        <div class="notification-section mb-4">
+                                            <h6 class="fw-bold mb-3">Email Notifications</h6>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="emailNews" checked>
+                                                <label class="form-check-label" for="emailNews">
+                                                    New news articles published
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="emailComments" checked>
+                                                <label class="form-check-label" for="emailComments">
+                                                    Comments on my articles
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="emailMessages">
+                                                <label class="form-check-label" for="emailMessages">
+                                                    New contact messages
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="emailWeekly" checked>
+                                                <label class="form-check-label" for="emailWeekly">
+                                                    Weekly newsletter
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <!-- Push Notifications -->
+                                        <div class="notification-section mb-4">
+                                            <h6 class="fw-bold mb-3">Push Notifications</h6>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="pushBreaking" checked>
+                                                <label class="form-check-label" for="pushBreaking">
+                                                    Breaking news alerts
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="pushSystem">
+                                                <label class="form-check-label" for="pushSystem">
+                                                    System notifications
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="pushUpdates" checked>
+                                                <label class="form-check-label" for="pushUpdates">
+                                                    Feature updates
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end">
+                                            <button type="submit" class="btn btn-warning">
+                                                <i class="fas fa-bell me-2"></i>Save Preferences
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Privacy Settings -->
+                        <div class="tab-pane fade" id="privacy">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white py-3">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-lock me-2 text-info"></i>Privacy Settings
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="privacyForm">
+                                        <!-- Profile Visibility -->
+                                        <div class="privacy-section mb-4">
+                                            <h6 class="fw-bold mb-3">Profile Visibility</h6>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="radio" name="profileVisibility" id="visibilityPublic" checked>
+                                                <label class="form-check-label" for="visibilityPublic">
+                                                    Public - Anyone can see my profile
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="radio" name="profileVisibility" id="visibilityPrivate">
+                                                <label class="form-check-label" for="visibilityPrivate">
+                                                    Private - Only I can see my profile
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="profileVisibility" id="visibilityLimited">
+                                                <label class="form-check-label" for="visibilityLimited">
+                                                    Limited - Only team members can see my profile
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <!-- Data Sharing -->
+                                        <div class="privacy-section mb-4">
+                                            <h6 class="fw-bold mb-3">Data & Analytics</h6>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="analyticsTracking" checked>
+                                                <label class="form-check-label" for="analyticsTracking">
+                                                    Allow usage analytics tracking
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="personalizedAds">
+                                                <label class="form-check-label" for="personalizedAds">
+                                                    Personalized advertising
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="thirdPartySharing">
+                                                <label class="form-check-label" for="thirdPartySharing">
+                                                    Share data with third-party services
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-end mt-4">
+                                            <button type="submit" class="btn btn-info">
+                                                <i class="fas fa-save me-2"></i>Save Privacy Settings
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preferences -->
+                        <div class="tab-pane fade" id="preferences">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white py-3">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-palette me-2 text-purple"></i>Appearance & Preferences
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="preferencesForm">
+                                        <!-- Theme Settings -->
+                                        <div class="preference-section mb-4">
+                                            <h6 class="fw-bold mb-3">Theme</h6>
+
+                                            <div class="row">
+                                                <div class="col-md-4 mb-3">
+                                                    <div class="theme-option card">
+                                                        <div class="card-body text-center">
+                                                            <div class="theme-preview light-theme mb-2"></div>
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="radio" name="theme" id="themeLight" checked>
+                                                                <label class="form-check-label" for="themeLight">
+                                                                    Light
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <div class="theme-option card">
+                                                        <div class="card-body text-center">
+                                                            <div class="theme-preview dark-theme mb-2"></div>
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="radio" name="theme" id="themeDark">
+                                                                <label class="form-check-label" for="themeDark">
+                                                                    Dark
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <div class="theme-option card">
+                                                        <div class="card-body text-center">
+                                                            <div class="theme-preview auto-theme mb-2"></div>
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="radio" name="theme" id="themeAuto">
+                                                                <label class="form-check-label" for="themeAuto">
+                                                                    Auto
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Language & Region -->
+                                        <div class="preference-section mb-4">
+                                            <h6 class="fw-bold mb-3">Language & Region</h6>
+
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group mb-3">
+                                                        <label class="form-label fw-medium">Language</label>
+                                                        <select class="form-select">
+                                                            <option selected>English</option>
+                                                            <option>Arabic</option>
+                                                            <option>Spanish</option>
+                                                            <option>French</option>
+                                                            <option>German</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group mb-3">
+                                                        <label class="form-label fw-medium">Time Zone</label>
+                                                        <select class="form-select">
+                                                            <option selected>(GMT+03:00) Riyadh</option>
+                                                            <option>(GMT+00:00) London</option>
+                                                            <option>(GMT-05:00) New York</option>
+                                                            <option>(GMT+08:00) Singapore</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Editor Preferences -->
+                                        <div class="preference-section">
+                                            <h6 class="fw-bold mb-3">Editor Preferences</h6>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="autoSave" checked>
+                                                <label class="form-check-label" for="autoSave">
+                                                    Auto-save drafts
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="spellCheck" checked>
+                                                <label class="form-check-label" for="spellCheck">
+                                                    Spell check
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="richTextEditor">
+                                                <label class="form-check-label" for="richTextEditor">
+                                                    Rich text editor
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end">
+                                            <button type="submit" class="btn btn-purple">
+                                                <i class="fas fa-save me-2"></i>Save Preferences
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .page-header {
+            border-bottom: 3px solid #f8f9fa;
+            padding-bottom: 1rem;
+        }
+
+        .settings-nav .nav-link {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f8f9fa;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+            .settings-nav .nav-link:last-child {
+                border-bottom: none;
+            }
+
+            .settings-nav .nav-link.active {
+                background-color: #007bff;
+                color: white;
+                border-color: #007bff;
+            }
+
+            .settings-nav .nav-link:hover:not(.active) {
+                background-color: #f8f9fa;
+                color: #007bff;
+            }
+
+        .card {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .theme-option {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .theme-option:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            }
+
+        .theme-preview {
+            width: 100%;
+            height: 80px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+        .light-theme {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .dark-theme {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        }
+
+        .auto-theme {
+            background: linear-gradient(135deg, #ffffff 50%, #2d3748 50%);
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, #6f42c1, #e83e8c);
+            border-color: #6f42c1;
+            color: white;
+        }
+
+            .btn-purple:hover {
+                background: linear-gradient(135deg, #5a2d91, #d91a72);
+                border-color: #5a2d91;
+                color: white;
+            }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: #007bff;
+                box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.1);
+            }
+
+        .form-check-input:checked {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab functionality
+            const navLinks = document.querySelectorAll('.settings-nav .nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Form submissions
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+
+                    const submitButton = this.querySelector('button[type="submit"]');
+                    const originalText = submitButton.innerHTML;
+
+                    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+                    submitButton.disabled = true;
+
+                    // Simulate API call
+                    setTimeout(() => {
+                        submitButton.innerHTML = '<i class="fas fa-check me-2"></i>Saved!';
+
+                        setTimeout(() => {
+                            submitButton.innerHTML = originalText;
+                            submitButton.disabled = false;
+                            showAlert('Settings updated successfully!', 'success');
+                        }, 1000);
+                    }, 1500);
+                });
+            });
+
+            // Theme preview
+            const themeRadios = document.querySelectorAll('input[name="theme"]');
+            themeRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.checked) {
+                        document.body.setAttribute('data-bs-theme', this.id.replace('theme', '').toLowerCase());
+                    }
+                });
+            });
+
+            // Two-factor toggle
+            const twoFactorToggle = document.getElementById('twoFactorToggle');
+            twoFactorToggle.addEventListener('change', function() {
+                const setupButton = this.closest('.security-section').querySelector('button');
+
+                if (this.checked) {
+                    setupButton.disabled = false;
+                    this.nextElementSibling.innerHTML = '<span class="badge bg-success">Enabled</span>';
+                } else {
+                    setupButton.disabled = true;
+                    this.nextElementSibling.innerHTML = '<span class="badge bg-danger">Disabled</span>';
+                }
+            });
+
+            // Show alert function
+            function showAlert(message, type) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+                alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                alertDiv.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                        <div class="flex-grow-1">${message}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+
+                document.body.appendChild(alertDiv);
+
+                setTimeout(() => {
+                    if (alertDiv.parentElement) {
+                        alertDiv.remove();
+                    }
+                }, 5000);
+            }
+        });
+    </script>
+}

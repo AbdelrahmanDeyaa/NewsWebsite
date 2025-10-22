@@ -1,0 +1,100 @@
+﻿@model IEnumerable<NewsWebsite.Models.ContactMessage>
+
+@{
+    ViewData["Title"] = "All Messages";
+}
+
+<div class="container py-5">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-envelope me-2"></i>All Messages</h5>
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-light btn-sm">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Subject</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var message in Model)
+                            {
+                                <tr class="@(message.IsRead ? "" : "table-warning")"
+                                    style="cursor:pointer;"
+                                    onclick="window.location.href='@Url.Action("MessageDetails", "Admin", new { id = message.Id })'">
+
+                                    <td>@message.Name</td>
+                                    <td><small class="text-muted">@message.Email</small></td>
+                                    <td>@message.Subject</td>
+                                    <td><small>@message.SubmittedAt.ToString("MMM dd, yyyy HH:mm")</small></td>
+                                    <td>
+                                        @if (message.IsRead)
+                                        {
+                                            <span class="badge bg-success"><i class="fas fa-check"></i> Read</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark"><i class="fas fa-envelope"></i> Unread</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            @if (!message.IsRead)
+                                            {
+                                                <form method="post" asp-action="MarkMessageAsRead" class="d-inline">
+                                                    <input type="hidden" name="id" value="@message.Id" />
+                                                    <button type="submit" class="btn btn-outline-success" title="Mark as read">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-success" disabled title="Already read">
+                                                    <i class="fas fa-check-double"></i>
+                                                </button>
+                                            }
+
+                                            <form method="post" asp-action="DeleteMessage" class="d-inline">
+                                                <input type="hidden" name="id" value="@message.Id" />
+                                                <button type="submit" class="btn btn-outline-danger"
+                                                        onclick="return confirm('Are you sure you want to delete this message?')" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Messages Found</h5>
+                    <p class="text-muted">You have no messages yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    tr[style*="cursor:pointer;"]:hover {
+        background-color: #f8f9fa !important;
+    }
+</style>

@@ -1,0 +1,440 @@
+﻿@using NewsWebsite.Controllers
+@model AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="admin-dashboard">
+    <!-- Page Header -->
+    <div class="page-header bg-gradient-primary text-white py-4 mb-4">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-6 fw-bold mb-2">
+                        <i class="fas fa-tachometer-alt me-3"></i>Admin Dashboard
+                    </h1>
+                    <p class="lead mb-0 opacity-75">Manage your news portal efficiently</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="btn-group">
+                        <a asp-controller="News" asp-action="Create" class="btn btn-light btn-lg">
+                            <i class="fas fa-plus me-2"></i>Add News
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Statistics Cards -->
+        <div class="row mb-5">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-8">
+                                <div class="text-muted small fw-medium mb-1">Total News</div>
+                                <div class="h2 fw-bold text-primary">@Model.TotalNews</div>
+                                <div class="text-success small">
+                                    <i class="fas fa-arrow-up me-1"></i>12% increase
+                                </div>
+                            </div>
+                            <div class="col-4 text-end">
+                                <div class="stat-icon bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-newspaper fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-8">
+                                <div class="text-muted small fw-medium mb-1">Unread Messages</div>
+                                <div class="h2 fw-bold text-warning">@Model.UnreadMessages</div>
+                                <div class="text-danger small">
+                                    <i class="fas fa-exclamation-circle me-1"></i>Requires attention
+                                </div>
+                            </div>
+                            <div class="col-4 text-end">
+                                <div class="stat-icon bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-envelope fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-8">
+                                <div class="text-muted small fw-medium mb-1">Team Members</div>
+                                <div class="h2 fw-bold text-success">@Model.TotalTeamMembers</div>
+                                <div class="text-success small">
+                                    <i class="fas fa-check-circle me-1"></i>All active
+                                </div>
+                            </div>
+                            <div class="col-4 text-end">
+                                <div class="stat-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-8">
+                                <div class="text-muted small fw-medium mb-1">Categories</div>
+                                <div class="h2 fw-bold text-info">8</div>
+                                <div class="text-info small">
+                                    <i class="fas fa-tags me-1"></i>Well organized
+                                </div>
+                            </div>
+                            <div class="col-4 text-end">
+                                <div class="stat-icon bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-tags fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Recent Messages -->
+            <div class="col-lg-8 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-0 py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-inbox me-2 text-primary"></i>Recent Messages
+                            </h5>
+                            <a asp-controller="Admin" asp-action="Messages" class="btn btn-outline-primary btn-sm">
+                                View All <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.RecentMessages.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Subject</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var message in Model.RecentMessages)
+                                        {
+                                            <tr class="@(message.IsRead ? "" : "table-warning")"
+                                                style="cursor:pointer;"
+                                                onclick="window.location.href='@Url.Action("MessageDetails", "Admin", new { id = message.Id })'">
+
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="avatar-sm bg-light rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                            <i class="fas fa-user text-muted"></i>
+                                                        </div>
+                                                        <span class="fw-medium">@message.Name</span>
+                                                    </div>
+                                                </td>
+                                                <td><small class="text-muted">@message.Email</small></td>
+                                                <td><span class="text-truncate d-inline-block" style="max-width: 200px;">@message.Subject</span></td>
+                                                <td><small class="text-muted">@message.SubmittedAt.ToString("MMM dd")</small></td>
+                                                <td>
+                                                    <div class="btn-group btn-group-sm">
+                                                        @if (!message.IsRead)
+                                                        {
+                                                            <form method="post" asp-action="MarkMessageAsRead" class="d-inline">
+                                                                <input type="hidden" name="id" value="@message.Id" />
+                                                                <button type="submit" class="btn btn-outline-success" title="Mark as read">
+                                                                    <i class="fas fa-check"></i>
+                                                                </button>
+                                                            </form>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button class="btn btn-success" disabled title="Already read">
+                                                                <i class="fas fa-check-double"></i>
+                                                            </button>
+                                                        }
+
+                                                        <form method="post" asp-action="DeleteMessage" class="d-inline">
+                                                            <input type="hidden" name="id" value="@message.Id" />
+                                                            <button type="submit" class="btn btn-outline-danger"
+                                                                    onclick="return confirm('Are you sure you want to delete this message?')" title="Delete">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">No Messages</h5>
+                                <p class="text-muted">You're all caught up! No new messages.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="col-lg-4 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-3">
+                            <a asp-controller="News" asp-action="Create" class="btn btn-primary btn-lg text-start py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon me-3">
+                                        <i class="fas fa-plus fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Add News</div>
+                                        <small class="opacity-75">Create new article</small>
+                                    </div>
+                                </div>
+                            </a>
+
+                            <a asp-controller="Admin" asp-action="Messages" class="btn btn-warning btn-lg text-start py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon me-3">
+                                        <i class="fas fa-envelope fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Manage Messages</div>
+                                        <small class="opacity-75">View all messages</small>
+                                    </div>
+                                </div>
+                            </a>
+
+                            <a asp-controller="Admin" asp-action="TeamManagement" class="btn btn-success btn-lg text-start py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon me-3">
+                                        <i class="fas fa-users fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Team Management</div>
+                                        <small class="opacity-75">Manage team members</small>
+                                    </div>
+                                </div>
+                            </a>
+
+                            <a asp-controller="News" asp-action="Index" class="btn btn-info btn-lg text-start py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="action-icon me-3">
+                                        <i class="fas fa-list fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">All News</div>
+                                        <small class="opacity-75">Browse all articles</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-history me-2 text-secondary"></i>Recent Activity
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            @if (Model.RecentNews != null && Model.RecentNews.Any())
+                            {
+                                @foreach (var news in Model.RecentNews)
+                                {
+                                    var timeAgo = (DateTime.Now - news.PublicationDate);
+                                    string displayTime =
+                                    timeAgo.TotalDays >= 1 ? $"{(int)timeAgo.TotalDays} day(s) ago" :
+                                    timeAgo.TotalHours >= 1 ? $"{(int)timeAgo.TotalHours} hour(s) ago" :
+                                    timeAgo.TotalMinutes >= 1 ? $"{(int)timeAgo.TotalMinutes} minute(s) ago" :
+                                    "Just now";
+
+                                    <div class="timeline-item">
+                                        <div class="timeline-marker bg-primary"></div>
+                                        <div class="timeline-content">
+                                            <div class="d-flex justify-content-between">
+                                                <span class="fw-medium">@news.Title</span>
+                                                <small class="text-muted">@displayTime</small>
+                                            </div>
+                                            <p class="text-muted mb-0">@news.Summary</p>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <p class="text-muted text-center mb-0">No recent articles found.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            border-radius: 0 0 20px 20px;
+        }
+
+        .stat-card {
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+            }
+
+        .stat-icon {
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1);
+        }
+
+        .action-icon {
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover .action-icon {
+            transform: scale(1.2);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+            .timeline-item:last-child {
+                padding-bottom: 0;
+            }
+
+        .timeline-marker {
+            position: absolute;
+            left: -30px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .timeline-content {
+            padding-left: 1rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 12px;
+            bottom: -12px;
+            width: 2px;
+            background: #e9ecef;
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+        }
+
+        .table > :not(caption) > * > * {
+            padding: 1rem 0.75rem;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-refresh dashboard every 30 seconds
+            setInterval(() => {
+                window.location.reload();
+            }, 30000);
+
+            // Animate statistics cards on load
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.classList.add('fade-in-up');
+            });
+
+            // Add CSS animations
+            const style = document.createElement('style');
+            style.textContent = `
+                .fade-in-up {
+                    animation: fadeInUp 0.6s ease-out forwards;
+                    opacity: 0;
+                }
+
+                @@keyframes fadeInUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+}

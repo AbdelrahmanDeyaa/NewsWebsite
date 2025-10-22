@@ -1,0 +1,358 @@
+﻿@model TeamMember
+
+@{
+    ViewData["Title"] = "Add Team Member";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Page Header -->
+            <div class="page-header mb-5">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="display-6 fw-bold text-primary">
+                            <i class="fas fa-user-plus me-3"></i>Add Team Member
+                        </h1>
+                        <p class="lead text-muted">Add a new member to your news team</p>
+                    </div>
+                    <a asp-controller="Admin" asp-action="TeamManagement" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Team
+                    </a>
+                </div>
+            </div>
+
+            <!-- Create Team Member Form -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-success text-white py-4">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-user-circle me-2"></i>Member Information
+                    </h4>
+                </div>
+                <div class="card-body p-5">
+                    <form asp-action="CreateTeamMember" method="post" id="createMemberForm" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <!-- Left Column - Personal Info -->
+                            <div class="col-lg-6">
+                                <!-- Name -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="Name" class="form-label fw-bold">
+                                        Full Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Name" class="form-control"
+                                           placeholder="Enter full name" required>
+                                    <span asp-validation-for="Name" class="text-danger small"></span>
+                                </div>
+
+                                <!-- Role -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="Role" class="form-label fw-bold">
+                                        Position/Role <span class="text-danger">*</span>
+                                    </label>
+                                    <select asp-for="Role" class="form-select" required>
+                                        <option value="">Select Role</option>
+                                        <option value="Editor-in-Chief">Editor-in-Chief</option>
+                                        <option value="Senior Reporter">Senior Reporter</option>
+                                        <option value="News Reporter">News Reporter</option>
+                                        <option value="Technology Editor">Technology Editor</option>
+                                        <option value="Sports Correspondent">Sports Correspondent</option>
+                                        <option value="Politics Editor">Politics Editor</option>
+                                        <option value="Health & Science Editor">Health & Science Editor</option>
+                                        <option value="Business Analyst">Business Analyst</option>
+                                        <option value="Photojournalist">Photojournalist</option>
+                                        <option value="Contributing Writer">Contributing Writer</option>
+                                    </select>
+                                    <span asp-validation-for="Role" class="text-danger small"></span>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="Email" class="form-label fw-bold">
+                                        Email Address
+                                    </label>
+                                    <input asp-for="Email" type="email" class="form-control"
+                                           placeholder="team.member@newsportal.com">
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+
+                                <!-- Display Order -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="DisplayOrder" class="form-label fw-bold">
+                                        Display Order
+                                    </label>
+                                    <input asp-for="DisplayOrder" type="number" class="form-control"
+                                           min="0" max="100" value="0">
+                                    <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+                                    <div class="form-text">Lower numbers appear first (0-100)</div>
+                                </div>
+                            </div>
+
+                            <!-- Right Column - Additional Info -->
+                            <div class="col-lg-6">
+                                <!-- Photo URL -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="PhotoUrl" class="form-label fw-bold">
+                                        Profile Photo URL
+                                    </label>
+                                    <div class="input-group">
+                                        <input asp-for="PhotoUrl" class="form-control"
+                                               placeholder="https://example.com/photo.jpg">
+                                        <button type="button" class="btn btn-outline-secondary" id="previewPhoto">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="PhotoUrl" class="text-danger small"></span>
+
+                                    <!-- Photo Preview -->
+                                    <div class="photo-preview mt-3 text-center" id="photoPreview" style="display: none;">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <img id="previewPhotoImg" src="" alt="Preview"
+                                                     class="rounded-circle mb-2" style="width: 120px; height: 120px; object-fit: cover;">
+                                                <small class="text-muted d-block">Photo Preview</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Status -->
+                                <div class="form-group mb-4">
+                                    <label class="form-label fw-bold">Status</label>
+                                    <div class="form-check form-switch">
+                                        <input asp-for="IsActive" class="form-check-input" type="checkbox" checked>
+                                        <label class="form-check-label fw-medium" for="IsActive">
+                                            Active Team Member
+                                        </label>
+                                    </div>
+                                    <div class="form-text">Inactive members won't be shown on the team page</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Biography -->
+                        <div class="form-group mb-4">
+                            <label asp-for="Bio" class="form-label fw-bold">
+                                Biography
+                            </label>
+                            <textarea asp-for="Bio" class="form-control" rows="4"
+                                      placeholder="Write a brief biography about the team member..."
+                                      maxlength="1000"></textarea>
+                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                <span asp-validation-for="Bio" class="text-danger small"></span>
+                                <small class="text-muted"><span id="bioCounter">0</span>/1000 characters</small>
+                            </div>
+                            <div class="form-text">This will be displayed on the team member's profile</div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-success btn-lg w-100">
+                                    <i class="fas fa-user-plus me-2"></i>Add Team Member
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <a asp-controller="Admin" asp-action="TeamManagement" class="btn btn-outline-danger btn-lg w-100">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Tips -->
+            <div class="card mt-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Quick Tips
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Use high-quality profile photos</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Keep bios concise and professional</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Set appropriate display order</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Use official email addresses</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Assign relevant roles</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Keep team information updated</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .page-header {
+            border-bottom: 3px solid #f8f9fa;
+            padding-bottom: 1rem;
+        }
+
+        .card {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .card-header {
+            border-radius: 15px 15px 0 0 !important;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: #28a745;
+                box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.1);
+            }
+
+        .form-check-input:checked {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+
+        .form-switch .form-check-input {
+            width: 3em;
+            height: 1.5em;
+        }
+
+        .btn {
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+            }
+
+        .photo-preview {
+            transition: all 0.3s ease;
+        }
+
+        .bg-gradient-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+    </style>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('createMemberForm');
+            const bioTextarea = document.getElementById('Bio');
+            const bioCounter = document.getElementById('bioCounter');
+            const photoUrlInput = document.getElementById('PhotoUrl');
+            const previewButton = document.getElementById('previewPhoto');
+            const photoPreview = document.getElementById('photoPreview');
+            const previewImg = document.getElementById('previewPhotoImg');
+
+            // Character counter for bio
+            bioTextarea.addEventListener('input', function() {
+                const count = this.value.length;
+                bioCounter.textContent = count;
+
+                if (count > 900) {
+                    bioCounter.classList.add('text-warning');
+                } else {
+                    bioCounter.classList.remove('text-warning');
+                }
+            });
+
+            // Photo preview functionality
+            previewButton.addEventListener('click', function() {
+                const photoUrl = photoUrlInput.value.trim();
+
+                if (photoUrl) {
+                    previewImg.src = photoUrl;
+                    photoPreview.style.display = 'block';
+
+                    // Check if image loads successfully
+                    previewImg.onload = function() {
+                        previewImg.style.display = 'block';
+                    };
+
+                    previewImg.onerror = function() {
+                        photoPreview.innerHTML = `
+                            <div class="card">
+                                <div class="card-body text-center text-danger">
+                                    <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                                    <p class="mb-0">Failed to load image</p>
+                                    <small>Please check the URL</small>
+                                </div>
+                            </div>
+                        `;
+                    };
+                }
+            });
+
+            // Auto-preview when URL changes
+            photoUrlInput.addEventListener('blur', function() {
+                if (this.value.trim()) {
+                    previewButton.click();
+                }
+            });
+
+            // Form submission enhancement
+            form.addEventListener('submit', function(e) {
+                const submitButton = this.querySelector('button[type="submit"]');
+                const originalText = submitButton.innerHTML;
+
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Adding Member...';
+                submitButton.disabled = true;
+
+                // Re-enable after 5 seconds if still processing
+                setTimeout(() => {
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalText;
+                }, 5000);
+            });
+
+            // Role suggestions
+            const roleSelect = document.getElementById('Role');
+            const customRoleInput = document.createElement('input');
+            customRoleInput.type = 'text';
+            customRoleInput.className = 'form-control mt-2';
+            customRoleInput.placeholder = 'Or enter custom role...';
+            customRoleInput.style.display = 'none';
+
+            roleSelect.parentNode.appendChild(customRoleInput);
+
+            roleSelect.addEventListener('change', function() {
+                if (this.value === '') {
+                    customRoleInput.style.display = 'block';
+                    customRoleInput.required = true;
+                } else {
+                    customRoleInput.style.display = 'none';
+                    customRoleInput.required = false;
+                }
+            });
+
+            // Update form to use custom role if provided
+            form.addEventListener('submit', function() {
+                if (customRoleInput.style.display !== 'none' && customRoleInput.value.trim()) {
+                    roleSelect.value = customRoleInput.value.trim();
+                }
+            });
+        });
+    </script>
+}

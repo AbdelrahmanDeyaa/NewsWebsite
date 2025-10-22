@@ -1,0 +1,677 @@
+﻿@model NewsWebsite.ViewModels.HomeViewModel
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero Section -->
+<section class="hero-section bg-gradient-primary text-white py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3">Welcome to News Portal</h1>
+                <p class="lead mb-4">Your trusted source for breaking news, in-depth analysis, and stories that matter from around the globe.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-light text-dark fs-6">📰 Trusted Sources</span>
+                    <span class="badge bg-light text-dark fs-6">🌍 Global Coverage</span>
+                    <span class="badge bg-light text-dark fs-6">⚡ Real-time Updates</span>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <i class="fas fa-newspaper display-1 opacity-75"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Featured News Slider -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title">
+                <i class="fas fa-star me-2 text-warning"></i>Featured News
+            </h2>
+            <a href="#all-news" class="btn btn-outline-primary btn-sm">View All</a>
+        </div>
+
+        <div id="featuredCarousel" class="carousel slide featured-carousel" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                @for (int i = 0; i < Model.FeaturedNews.Count(); i++)
+                {
+                    <button type="button" data-bs-target="#featuredCarousel" data-bs-slide-to="@i"
+                            class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")"></button>
+                }
+            </div>
+
+            <div class="carousel-inner rounded-4 shadow-lg">
+                @foreach (var (news, index) in Model.FeaturedNews.Select((news, index) => (news, index)))
+                {
+                    <div class="carousel-item @(index == 0 ? "active" : "")">
+                        <div class="carousel-image-wrapper">
+                            <img src="@news.ImageUrl" class="d-block w-100 carousel-image" alt="@news.Title">
+                            <div class="carousel-overlay"></div>
+                        </div>
+                        <div class="carousel-caption d-none d-md-block text-start">
+                            <div class="caption-content">
+                                <span class="badge featured-badge mb-2" style="background-color: @news.Category.Color">
+                                    @news.Category.Name
+                                </span>
+                                <h3 class="display-6 fw-bold mb-3">@news.Title</h3>
+                                <p class="lead mb-4">@news.Summary</p>
+                                <div class="d-flex align-items-center">
+                                    <small class="text-light me-3">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        @news.PublicationDate.ToString("MMM dd, yyyy")
+                                    </small>
+                                    <small class="text-light">
+                                        <i class="fas fa-user me-1"></i>
+                                        @news.Author?.FullName
+                                    </small>
+                                </div>
+                                <a asp-controller="News" asp-action="Details" asp-route-id="@news.Id"
+                                   class="btn btn-light btn-lg mt-3 px-4">
+                                    Read More <i class="fas fa-arrow-right ms-2"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <button class="carousel-control-prev" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </section>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Latest News Section -->
+            <section class="mb-5" id="all-news">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="section-title">
+                        <i class="fas fa-clock me-2 text-primary"></i>Latest News
+                    </h2>
+                    <div class="view-options">
+                        <button class="btn btn-outline-secondary btn-sm active" data-view="grid">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" data-view="list">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row" id="newsGrid">
+                    @foreach (var news in Model.LatestNews)
+                    {
+                        <div class="col-xl-6 col-lg-12 mb-4">
+                            <div class="card news-card h-100 shadow-sm">
+                                <div class="card-image-wrapper">
+                                    <img src="@news.ImageUrl" class="card-img-top" alt="@news.Title">
+                                    <span class="category-badge" style="background-color: @news.Category.Color">
+                                        @news.Category.Name
+                                    </span>
+                                    @if (news.IsFeatured)
+                                    {
+                                        <span class="featured-indicator">
+                                            <i class="fas fa-star"></i> Featured
+                                        </span>
+                                    }
+                                </div>
+                                <div class="card-body">
+                                    <h5 class="card-title news-title">@news.Title</h5>
+                                    <p class="card-text news-summary">@news.Summary</p>
+                                    <div class="news-meta d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            @news.PublicationDate.ToString("MMM dd, yyyy")
+                                        </small>
+                                        <small class="text-muted">
+                                            <i class="fas fa-user me-1"></i>
+                                            @news.Author?.FullName
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <a asp-controller="News" asp-action="Details" asp-route-id="@news.Id"
+                                       class="btn btn-primary w-100">
+                                        Read Full Story <i class="fas fa-arrow-right ms-2"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Load More Button -->
+                <div class="text-center mt-4">
+                    <button class="btn btn-outline-primary btn-lg px-5" id="loadMoreBtn">
+                        <i class="fas fa-spinner fa-spin d-none me-2"></i>
+                        Load More News
+                    </button>
+                </div>
+            </section>
+
+            <!-- Team Section -->
+            <section class="my-5">
+                <div class="container">
+                    <h2 class="section-title mb-4">
+                        <i class="fas fa-users me-2 text-primary"></i>Our Team
+                    </h2>
+                    <div class="row g-4">
+                        @foreach (var member in Model.TeamMembers)
+                        {
+                            <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+                                <div class="card team-member-card text-center h-100 shadow-sm" style="width:250px;">
+                                    <div class="position-relative">
+                                        @if (!string.IsNullOrEmpty(member.PhotoUrl))
+                                        {
+                                            <img src="@member.PhotoUrl" class="card-img-top rounded-circle mx-auto mt-3"
+                                                 style="width:150px; height:150px; object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="default-avatar bg-secondary rounded-circle mx-auto mt-3 d-flex align-items-center justify-content-center"
+                                                 style="width:150px; height:150px;">
+                                                <i class="fas fa-user fa-3x text-white"></i>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="card-body">
+                                        <h5 class="card-title fw-bold">@member.Name</h5>
+                                        <span class="badge bg-success mb-2">@member.Role</span>
+                                        @if (!string.IsNullOrEmpty(member.Bio))
+                                        {
+                                            <p class="card-text text-muted small">@member.Bio</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Categories Widget -->
+            <div class="card sidebar-widget shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tags me-2"></i>Categories
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="categories-list">
+                        @foreach (var category in Model.Categories)
+                        {
+                            <a asp-controller="News" asp-action="ByCategory" asp-route-id="@category.Id"
+                               class="category-item d-flex justify-content-between align-items-center p-3 rounded mb-2 text-decoration-none">
+                                <div class="d-flex align-items-center">
+                                    <span class="category-dot me-3" style="background-color: @category.Color"></span>
+                                    <span class="fw-medium">@category.Name</span>
+                                </div>
+                                <span class="badge bg-light text-dark">@category.News.Count</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trending News Widget -->
+            <div class="card sidebar-widget shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-fire me-2"></i>Trending Now
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @foreach (var news in Model.LatestNews.Take(5))
+                    {
+                        <div class="trending-item d-flex mb-3 pb-3 border-bottom">
+                            <div class="trending-image flex-shrink-0 me-3">
+                                <img src="@news.ImageUrl" alt="@news.Title" class="rounded">
+                            </div>
+                            <div class="trending-content flex-grow-1">
+                                <h6 class="trending-title mb-1">
+                                    <a asp-controller="News" asp-action="Details" asp-route-id="@news.Id"
+                                       class="text-decoration-none">@news.Title</a>
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>
+                                    @news.PublicationDate.ToString("MMM dd")
+                                </small>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Newsletter Widget -->
+            <div class="card sidebar-widget shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-paper-plane me-2"></i>Newsletter
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-envelope-open-text display-4 text-success mb-3"></i>
+                    <h6>Stay Updated</h6>
+                    <p class="text-muted small">Get the latest news delivered to your inbox daily.</p>
+                    <div class="newsletter-form">
+                        <input type="email" class="form-control mb-2" placeholder="Your email address">
+                        <button class="btn btn-success w-100">
+                            <i class="fas fa-bell me-2"></i>Subscribe
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Media Widget -->
+            <div class="card sidebar-widget shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-hashtag me-2"></i>Follow Us
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="social-buttons d-flex justify-content-center gap-3">
+                        <a href="#" class="social-btn facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="social-btn twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-btn linkedin">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="social-btn instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .hero-section::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="%23ffffff" opacity="0.1"><polygon points="1000,100 1000,0 0,100"/></svg>');
+                background-size: cover;
+            }
+
+        .section-title {
+            position: relative;
+            padding-bottom: 10px;
+            font-weight: 600;
+        }
+
+            .section-title::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 50px;
+                height: 3px;
+                background: linear-gradient(90deg, #007bff, #0056b3);
+                border-radius: 2px;
+            }
+
+        .featured-carousel {
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .carousel-image-wrapper {
+            position: relative;
+            height: 500px;
+            overflow: hidden;
+        }
+
+        .carousel-image {
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .carousel-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.8) 100%);
+        }
+
+        .carousel-caption {
+            bottom: 20%;
+            left: 10%;
+            right: 10%;
+            text-align: left;
+        }
+
+        .caption-content {
+            max-width: 600px;
+        }
+
+        .featured-badge {
+            font-size: 0.9em;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .news-card {
+            border: none;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+            .news-card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+            }
+
+        .card-image-wrapper {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .card-img-top {
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .news-card:hover .card-img-top {
+            transform: scale(1.1);
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .featured-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.9);
+            color: #ffc107;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.7em;
+            font-weight: 500;
+        }
+
+        .news-title {
+            font-weight: 600;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-summary {
+            color: #666;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .sidebar-widget {
+            border: none;
+            border-radius: 15px;
+        }
+
+        .category-item {
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+            .category-item:hover {
+                background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+                border-color: #007bff;
+                transform: translateX(5px);
+            }
+
+        .category-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .trending-item {
+            transition: all 0.3s ease;
+        }
+
+            .trending-item:hover {
+                transform: translateX(5px);
+            }
+
+        .trending-image {
+            width: 60px;
+            height: 60px;
+        }
+
+            .trending-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .trending-title {
+            font-weight: 500;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .social-buttons .social-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-btn.facebook {
+            background: #3b5998;
+            color: white;
+        }
+
+        .social-btn.twitter {
+            background: #1da1f2;
+            color: white;
+        }
+
+        .social-btn.linkedin {
+            background: #0077b5;
+            color: white;
+        }
+
+        .social-btn.instagram {
+            background: #e4405f;
+            color: white;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .breaking-news {
+            font-weight: 500;
+        }
+
+        .view-options .btn.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #007bff, #0056b3);
+            border-radius: 2px;
+        }
+
+        .news-card {
+            border: none;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .view-options .btn.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+        /* ==== LIST VIEW STYLES ==== */
+        #newsGrid.list-view .col-xl-6,
+        #newsGrid.list-view .col-lg-12 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+
+        #newsGrid.list-view .news-card {
+            display: flex;
+            flex-direction: row;
+            height: 200px;
+        }
+
+        #newsGrid.list-view .card-image-wrapper {
+            width: 40%;
+            height: 100%;
+        }
+
+        #newsGrid.list-view .card-img-top {
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #newsGrid.list-view .card-body {
+            width: 60%;
+            padding: 20px;
+        }
+
+        #newsGrid.list-view .card-footer {
+            display: none;
+        }
+
+        #newsGrid.list-view .card {
+            transition: all 0.3s ease;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const viewButtons = document.querySelectorAll('[data-view]');
+            const newsGrid = document.getElementById('newsGrid');
+
+            // Load saved view
+            const savedView = localStorage.getItem('newsView');
+            if (savedView === 'list') {
+                newsGrid.classList.add('list-view');
+                document.querySelector('[data-view="list"]').classList.add('active');
+                document.querySelector('[data-view="grid"]').classList.remove('active');
+            }
+
+            viewButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const viewType = this.getAttribute('data-view');
+
+                    viewButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+
+                    if (viewType === 'list') {
+                        newsGrid.classList.add('list-view');
+                    } else {
+                        newsGrid.classList.remove('list-view');
+                    }
+
+                    // Save view type
+                    localStorage.setItem('newsView', viewType);
+                });
+            });
+
+            // Load more button logic
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            let currentPage = 1;
+
+            loadMoreBtn.addEventListener('click', async function () {
+                const spinner = this.querySelector('.fa-spinner');
+                spinner.classList.remove('d-none');
+                this.disabled = true;
+
+                try {
+                    currentPage++;
+                    const response = await fetch(`/Home/LoadMore?page=${currentPage}`);
+                    const html = await response.text();
+
+                    if (html.trim()) {
+                        newsGrid.innerHTML += html;
+                    } else {
+                        this.innerHTML = 'No More News';
+                        this.disabled = true;
+                    }
+                } catch (error) {
+                    console.error('Error loading more news:', error);
+                } finally {
+                    spinner.classList.add('d-none');
+                    this.disabled = false;
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,216 @@
+﻿<!-- Contact Modal -->
+<div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-gradient-primary text-white">
+                <h5 class="modal-title" id="contactModalLabel">
+                    <i class="fas fa-envelope me-2"></i>Contact Us
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="contact-info">
+                            <h6 class="fw-bold mb-4">Get In Touch</h6>
+                            <div class="contact-item d-flex align-items-center mb-3">
+                                <div class="contact-icon bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Address</small>
+                                    <p class="mb-0 fw-medium">123 News Street, Media City</p>
+                                </div>
+                            </div>
+                            <div class="contact-item d-flex align-items-center mb-3">
+                                <div class="contact-icon bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Phone</small>
+                                    <p class="mb-0 fw-medium">+1 (555) 123-4567</p>
+                                </div>
+                            </div>
+                            <div class="contact-item d-flex align-items-center mb-3">
+                                <div class="contact-icon bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Email</small>
+                                    <p class="mb-0 fw-medium">news@news.com</p>
+                                </div>
+                            </div>
+                            <div class="contact-item d-flex align-items-center">
+                                <div class="contact-icon bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Response Time</small>
+                                    <p class="mb-0 fw-medium">Within 24 hours</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <form id="contactForm" method="post" asp-controller="Home" asp-action="Contact">
+                            @Html.AntiForgeryToken()
+
+                            <div class="mb-3">
+                                <label for="Name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="Name" name="Name" required
+                                       placeholder="Enter your full name">
+                                <div class="invalid-feedback">Please provide your name.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="Email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="Email" name="Email" required
+                                       placeholder="Enter your email address">
+                                <div class="invalid-feedback">Please provide a valid email.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="Subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                                <select class="form-select" id="Subject" name="Subject" required>
+                                    <option value="">Select a subject</option>
+                                    <option value="General Inquiry">General Inquiry</option>
+                                    <option value="News Tip">News Tip</option>
+                                    <option value="Advertisement">Advertisement</option>
+                                    <option value="Technical Support">Technical Support</option>
+                                    <option value="Partnership">Partnership</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a subject.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="Message" class="form-label">Message <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="Message" name="Message" rows="5" required
+                                          placeholder="Enter your message here..."></textarea>
+                                <div class="form-text">Maximum 5000 characters</div>
+                                <div class="invalid-feedback">Please provide your message.</div>
+                            </div>
+
+                            <div class="alert alert-info d-flex align-items-center">
+                                <i class="fas fa-info-circle me-2 fs-5"></i>
+                                <div>
+                                    <small>We typically respond to all inquiries within 24 hours during business days.</small>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </button>
+                <button type="submit" form="contactForm" class="btn btn-primary">
+                    <i class="fas fa-paper-plane me-1"></i>Send Message
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .contact-icon {
+        transition: transform 0.3s ease;
+    }
+
+    .contact-item:hover .contact-icon {
+        transform: scale(1.1);
+    }
+
+    #contactForm .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const contactForm = document.getElementById('contactForm');
+        const contactModal = document.getElementById('contactModal');
+
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!contactForm.checkValidity()) {
+                e.stopPropagation();
+                contactForm.classList.add('was-validated');
+                return;
+            }
+
+            const formData = new FormData(contactForm);
+            const submitButton = contactForm.querySelector('button[type="submit"]');
+
+            // Show loading state
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sending...';
+
+            fetch(contactForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success message
+                    showAlert('Your message has been sent successfully! We will get back to you soon.', 'success');
+                    contactForm.reset();
+                    contactForm.classList.remove('was-validated');
+
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(contactModal);
+                    modal.hide();
+                } else {
+                    showAlert(data.error || 'An error occurred while sending your message. Please try again.', 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('An error occurred while sending your message. Please try again.', 'danger');
+            })
+            .finally(() => {
+                // Reset button state
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Send Message';
+            });
+        });
+
+        function showAlert(message, type) {
+            // Remove existing alerts
+            document.querySelectorAll('.alert-dismissible').forEach(alert => alert.remove());
+
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                    <div class="flex-grow-1">${message}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            document.body.appendChild(alertDiv);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentElement) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Clear form when modal is closed
+        contactModal.addEventListener('hidden.bs.modal', function() {
+            contactForm.reset();
+            contactForm.classList.remove('was-validated');
+        });
+    });
+</script>

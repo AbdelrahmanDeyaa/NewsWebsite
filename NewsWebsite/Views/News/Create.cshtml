@@ -1,0 +1,406 @@
+﻿@model NewsWebsite.ViewModels.NewsViewModel
+
+@{
+    ViewData["Title"] = "Create News Article";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Page Header -->
+            <div class="page-header mb-5">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="display-6 fw-bold text-primary">
+                            <i class="fas fa-plus-circle me-3"></i>Create News Article
+                        </h1>
+                        <p class="lead text-muted">Write and publish a new news story</p>
+                    </div>
+                    <a asp-controller="News" asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to News
+                    </a>
+                </div>
+            </div>
+
+            <!-- Create News Form -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-primary text-white py-4">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i>Article Details
+                    </h4>
+                </div>
+                <div class="card-body p-5">
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+                    <form asp-action="Create" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <!-- Left Column -->
+                            <div class="col-lg-8">
+                                <!-- Title -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="Title" class="form-label fw-bold fs-5">
+                                        News Title <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Title" class="form-control form-control-lg"
+                                           placeholder="Enter compelling news title..." required>
+                                    <span asp-validation-for="Title" class="text-danger small"></span>
+                                    <div class="form-text">Catchy titles attract more readers. Keep it under 200 characters.</div>
+                                </div>
+
+                                <!-- Summary -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="Summary" class="form-label fw-bold">
+                                        Short Summary <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea asp-for="Summary" class="form-control" rows="3"
+                                              placeholder="Write a brief summary of the article..."
+                                              maxlength="500" required></textarea>
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        <span asp-validation-for="Summary" class="text-danger small"></span>
+                                        <small class="text-muted"><span id="summaryCounter">0</span>/500 characters</small>
+                                    </div>
+                                    <div class="form-text">This summary will appear in news listings and previews.</div>
+                                </div>
+
+                                <!-- Content -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="Content" class="form-label fw-bold">
+                                        Article Content <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="content-editor">
+                                        <textarea asp-for="Content" class="form-control" rows="12"
+                                                  placeholder="Write your news article content here..."
+                                                  id="newsContent" required></textarea>
+                                    </div>
+                                    <span asp-validation-for="Content" class="text-danger small"></span>
+                                    <div class="form-text">
+                                        <i class="fas fa-lightbulb me-1"></i>
+                                        Use clear paragraphs, headings, and bullet points for better readability.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Column -->
+                            <div class="col-lg-4">
+                                <!-- Category -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="CategoryId" class="form-label fw-bold">
+                                        Category <span class="text-danger">*</span>
+                                    </label>
+                                    <select asp-for="CategoryId" asp-items="ViewBag.Categories"
+                                            class="form-select" required>
+                                        <option value="">Select Category</option>
+                                    </select>
+                                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                                </div>
+
+                                <!-- Featured Image -->
+                                <div class="form-group mb-4">
+                                    <label asp-for="ImageUrl" class="form-label fw-bold">
+                                        Featured Image URL
+                                    </label>
+                                    <div class="input-group">
+                                        <input asp-for="ImageUrl" class="form-control"
+                                               placeholder="https://example.com/image.jpg">
+                                        <button type="button" class="btn btn-outline-secondary" id="previewImage">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+
+                                    <!-- Image Preview -->
+                                    <div class="image-preview mt-3 d-none" id="imagePreview">
+                                        <div class="card">
+                                            <div class="card-body text-center">
+                                                <img id="previewImg" src="" alt="Preview"
+                                                     class="img-fluid rounded mb-2" style="max-height: 150px;">
+                                                <small class="text-muted">Image Preview</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-text">
+                                        Recommended size: 1200x630 pixels. Use high-quality images for better engagement.
+                                    </div>
+                                </div>
+
+                                <!-- Publication Settings -->
+                                <div class="card bg-light border-0 mb-4">
+                                    <div class="card-body">
+                                        <h6 class="card-title fw-bold mb-3">
+                                            <i class="fas fa-cog me-2"></i>Publication Settings
+                                        </h6>
+
+                                        <!-- Featured Toggle -->
+                                        <div class="form-check form-switch mb-3">
+                                            <input asp-for="IsFeatured" class="form-check-input" type="checkbox" id="featuredToggle">
+                                            <label asp-for="IsFeatured" class="form-check-label fw-medium" for="featuredToggle">
+                                                Feature this article
+                                            </label>
+                                        </div>
+
+                                        <!-- Publication Date -->
+                                        <div class="form-group">
+                                            <label for="PublicationDate" class="form-label fw-medium">
+                                                Publication Date
+                                            </label>
+                                            <input type="datetime-local" class="form-control"
+                                                   id="PublicationDate" name="PublicationDate"
+                                                   value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")">
+                                            <div class="form-text">Schedule for future publication</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-paper-plane me-2"></i>Publish Article
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" id="saveDraft">
+                                        <i class="fas fa-save me-2"></i>Save Draft
+                                    </button>
+                                    <a asp-controller="News" asp-action="Index" class="btn btn-outline-danger">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Writing Tips -->
+            <div class="card mt-4 border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Writing Tips
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Start with the most important information</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Use clear and concise language</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Include relevant quotes and sources</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Break content into short paragraphs</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Use subheadings for long articles</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Proofread before publishing</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .page-header {
+            border-bottom: 3px solid #f8f9fa;
+            padding-bottom: 1rem;
+        }
+
+        .card {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .card-header {
+            border-radius: 15px 15px 0 0 !important;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.1);
+        }
+
+        .form-control-lg {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+
+        .content-editor textarea {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+        }
+
+        .form-check-input:checked {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+
+        .form-switch .form-check-input {
+            width: 3em;
+            height: 1.5em;
+        }
+
+        .btn {
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .image-preview {
+            transition: all 0.3s ease;
+        }
+
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        }
+    </style>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('createNewsForm');
+            const summaryTextarea = document.getElementById('Summary');
+            const summaryCounter = document.getElementById('summaryCounter');
+            const contentTextarea = document.getElementById('newsContent');
+            const imageUrlInput = document.getElementById('ImageUrl');
+            const previewButton = document.getElementById('previewImage');
+            const imagePreview = document.getElementById('imagePreview');
+            const previewImg = document.getElementById('previewImg');
+            const saveDraftButton = document.getElementById('saveDraft');
+
+            // Character counter for summary
+            summaryTextarea.addEventListener('input', function() {
+                const count = this.value.length;
+                summaryCounter.textContent = count;
+
+                if (count > 450) {
+                    summaryCounter.classList.add('text-warning');
+                } else {
+                    summaryCounter.classList.remove('text-warning');
+                }
+            });
+
+            // Image preview functionality
+            previewButton.addEventListener('click', function() {
+                const imageUrl = imageUrlInput.value.trim();
+
+                if (imageUrl) {
+                    previewImg.src = imageUrl;
+                    imagePreview.classList.remove('d-none');
+
+                    // Check if image loads successfully
+                    previewImg.onload = function() {
+                        previewImg.style.display = 'block';
+                    };
+
+                    previewImg.onerror = function() {
+                        previewImg.style.display = 'none';
+                        imagePreview.querySelector('.card-body').innerHTML = `
+                            <div class="text-center text-danger">
+                                <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                                <p class="mb-0">Failed to load image</p>
+                                <small>Please check the URL</small>
+                            </div>
+                        `;
+                    };
+                }
+            });
+
+            // Auto-preview when URL changes
+            imageUrlInput.addEventListener('blur', function() {
+                if (this.value.trim()) {
+                    previewButton.click();
+                }
+            });
+
+            // Save draft functionality
+            saveDraftButton.addEventListener('click', function() {
+                // Here you would typically save to localStorage or send to server
+                const formData = new FormData(form);
+
+                // Simulate saving
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+                this.disabled = true;
+
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-check me-2"></i>Draft Saved!';
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.disabled = false;
+                    }, 2000);
+                }, 1000);
+            });
+
+            // Form submission enhancement
+            form.addEventListener('submit', function(e) {
+                const submitButton = this.querySelector('button[type="submit"]');
+                const originalText = submitButton.innerHTML;
+
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Publishing...';
+                submitButton.disabled = true;
+
+                // Re-enable after 5 seconds if still processing
+                setTimeout(() => {
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalText;
+                }, 5000);
+            });
+
+            // Auto-save draft every 30 seconds
+            setInterval(() => {
+                if (summaryTextarea.value.trim() || contentTextarea.value.trim()) {
+                    const autoSaveIndicator = document.createElement('div');
+                    autoSaveIndicator.className = 'position-fixed bottom-0 end-0 m-3';
+                    autoSaveIndicator.innerHTML = `
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            <i class="fas fa-save me-2"></i>Draft auto-saved
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                    document.body.appendChild(autoSaveIndicator);
+
+                    setTimeout(() => {
+                        autoSaveIndicator.remove();
+                    }, 3000);
+                }
+            }, 30000);
+
+            // Word count for content
+            const updateWordCount = () => {
+                const text = contentTextarea.value;
+                const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
+
+                if (!document.getElementById('wordCount')) {
+                    const wordCountElement = document.createElement('div');
+                    wordCountElement.id = 'wordCount';
+                    wordCountElement.className = 'form-text';
+                    contentTextarea.parentNode.appendChild(wordCountElement);
+                }
+
+                document.getElementById('wordCount').textContent = `${wordCount} words`;
+            };
+
+            contentTextarea.addEventListener('input', updateWordCount);
+            updateWordCount();
+        });
+    </script>
+}

@@ -1,0 +1,123 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using NewsWebsite.Models
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var user = await UserManager.GetUserAsync(User);
+    var displayName = user?.FullName ?? User.Identity?.Name;
+}
+
+<ul class="navbar-nav">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                @if (!string.IsNullOrEmpty(user?.ProfilePicture))
+                {
+                    <img src="@user.ProfilePicture" alt="Profile" class="rounded-circle me-2" style="width: 32px; height: 32px; object-fit: cover;">
+                }
+                else
+                {
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                        <i class="fas fa-user text-dark"></i>
+                    </div>
+                }
+                <span class="d-none d-md-inline">@displayName</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
+                <li>
+                    <div class="dropdown-header">
+                        <div class="d-flex align-items-center">
+                            @if (!string.IsNullOrEmpty(user?.ProfilePicture))
+                            {
+                                <img src="@user.ProfilePicture" alt="Profile" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                            }
+                            else
+                            {
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            }
+                            <div>
+                                <h6 class="mb-0">@displayName</h6>
+                                <small class="text-muted">@user?.Email</small>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Editor"))
+                {
+                    <li>
+                        <a class="dropdown-item" asp-controller="Admin" asp-action="Index">
+                            <i class="fas fa-tachometer-alt me-2 text-primary"></i>Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="News" asp-action="Create">
+                            <i class="fas fa-plus me-2 text-success"></i>Add News
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                }
+
+                <li>
+                    <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                        <i class="fas fa-user me-2 text-info"></i>My Profile
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-controller="Account" asp-action="Settings">
+                        <i class="fas fa-cog me-2 text-secondary"></i>Settings
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form class="form-inline" asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="dropdown-item btn btn-link text-danger">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link btn btn-outline-light btn-sm ms-2" asp-controller="Account" asp-action="Login">
+                <i class="fas fa-sign-in-alt me-1"></i>Editor Login
+            </a>
+        </li>
+    }
+</ul>
+
+<style>
+    .dropdown-menu {
+        border: none;
+        border-radius: 15px;
+        min-width: 250px;
+    }
+
+    .dropdown-header {
+        padding: 1rem;
+    }
+
+    .dropdown-item {
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        margin: 2px 8px;
+        width: auto;
+    }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+
+    .dropdown-divider {
+        margin: 0.5rem 0;
+    }
+</style>

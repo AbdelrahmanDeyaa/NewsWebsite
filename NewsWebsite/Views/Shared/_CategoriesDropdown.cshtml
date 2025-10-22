@@ -1,0 +1,10 @@
+﻿@model IEnumerable<NewsWebsite.Models.Category>
+
+@foreach (var category in Model)
+{
+    <li>
+        <a class="dropdown-item" asp-controller="News" asp-action="ByCategory" asp-route-id="@category.Id">
+            @category.Name
+        </a>
+    </li>
+}
